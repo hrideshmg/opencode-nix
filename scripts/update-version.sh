@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Update OpenCode version in package.nix and package-desktop.nix
+# Update the OpenCode CLI version in package.nix
 # Usage:
 #   ./scripts/update-version.sh              # Update to latest
 #   ./scripts/update-version.sh --check      # Check if update available
@@ -51,18 +51,7 @@ for platform in linux-x64 linux-arm64 darwin-x64 darwin-arm64; do
     update_hash "$REPO_DIR/package.nix" "$platform" "$hash"
 done
 
-# Desktop package
-declare -A desktop_ext=(["linux-amd64"]="deb" ["linux-arm64"]="deb" ["darwin-x64"]="app.tar.gz" ["darwin-aarch64"]="app.tar.gz")
-for platform in "${!desktop_ext[@]}"; do
-    hash=$(fetch_hash "https://github.com/anomalyco/opencode/releases/download/v${target_version}/opencode-desktop-${platform}.${desktop_ext[$platform]}")
-    echo "  desktop $platform: $hash"
-    update_hash "$REPO_DIR/package-desktop.nix" "$platform" "$hash"
-done
-
 # Update versions
-sed -i "s/version = \"${current_version}\"/version = \"${target_version}\"/" "$REPO_DIR/package.nix" "$REPO_DIR/package-desktop.nix"
-
-echo "Updating flake.lock..."
-nix flake update --flake "$REPO_DIR" 2>/dev/null || true
+sed -i "s/version = \"${current_version}\"/version = \"${target_version}\"/" "$REPO_DIR/package.nix"
 
 echo "Done! Test with: nix build && ./result/bin/opencode --version"
