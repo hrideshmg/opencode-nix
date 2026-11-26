@@ -8,7 +8,6 @@
 { lib
 , stdenv
 , fetchurl
-, makeBinaryWrapper
 , autoPatchelfHook
 , unzip
 , zlib
@@ -54,7 +53,7 @@ stdenv.mkDerivation {
   dontUnpack = true;
   dontStrip = true;
 
-  nativeBuildInputs = [ makeBinaryWrapper unzip ]
+  nativeBuildInputs = [ unzip ]
     ++ lib.optionals stdenv.hostPlatform.isLinux [ autoPatchelfHook ];
 
   # Runtime deps for the dynamically linked binary on Linux
@@ -77,8 +76,7 @@ stdenv.mkDerivation {
       unzip -q $src
     ''}
 
-    install -m755 opencode $out/bin/.opencode-unwrapped
-    makeBinaryWrapper $out/bin/.opencode-unwrapped $out/bin/${binName}
+    install -m755 opencode $out/bin/${binName}
 
     runHook postInstall
   '';
